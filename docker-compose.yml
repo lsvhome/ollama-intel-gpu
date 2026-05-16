@@ -1,12 +1,13 @@
 services:
   ollama-intel-gpu:
+  # Intel(R) Arc(TM) Pro 140T GPU (32GB)
     build:
       context: .
       dockerfile: Dockerfile
       args:
         IPEXLLM_RELEASE_REPO: ipex-llm/ipex-llm
-        IPEXLLM_RELEASE_VERSON: v2.2.0
-        IPEXLLM_PORTABLE_ZIP_FILENAME: ollama-ipex-llm-2.2.0-ubuntu.tgz
+        IPEXLLM_RELEASE_VERSON: v2.3.0-nightly
+        IPEXLLM_PORTABLE_ZIP_FILENAME: ollama-ipex-llm-2.3.0b20250612-ubuntu.tgz
     container_name: ollama-intel-gpu
     restart: always
     ports:
