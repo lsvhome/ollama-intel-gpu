@@ -8,6 +8,7 @@ services:
         IPEXLLM_RELEASE_REPO: ipex-llm/ipex-llm
         IPEXLLM_RELEASE_VERSON: v2.3.0-nightly
         IPEXLLM_PORTABLE_ZIP_FILENAME: ollama-ipex-llm-2.3.0b20250612-ubuntu.tgz
+        
     container_name: ollama-intel-gpu
     restart: always
     ports:
@@ -16,26 +17,43 @@ services:
       - /dev/dri:/dev/dri
     volumes:
       - ollama-intel-gpu:/root/.ollama
+#      - ./data/ollama:/root/.ollama
     environment:
       - ONEAPI_DEVICE_SELECTOR=level_zero:0
       - IPEX_LLM_NUM_CTX=16384
+      
+      
   ollama-webui:
     image: ghcr.io/open-webui/open-webui:main
     container_name: ollama-webui
     volumes:
-      - ollama-webui:/app/backend/data
+      - ollama-webui1:/app/backend/data
     depends_on:
       - ollama-intel-gpu
       - searxng
     ports:
-      - ${OLLAMA_WEBUI_PORT-3000}:8080
+      - "3000:8080"
+      - "11500:8080"      
+
     environment:
-      OLLAMA_BASE_URL: "http://ollama-intel-gpu:11434"
-      ENABLE_WEB_SEARCH: True
-      WEB_SEARCH_ENGINE: "searxng"
-      WEB_SEARCH_RESULT_COUNT: 3
-      WEB_SEARCH_CONCURRENT_REQUESTS: 10
-      SEARXNG_QUERY_URL: "http://searxng:8080/search?q=<query>"
+      - DEFAULT_USER_ROLE=user    
+      - WEBUI_AUTH=False
+      - WEBUI_SESSION_COOKIE_SAME_SITE=None
+      - WEBUI_SESSION_COOKIE_SECURE=True    
+      - DEFAULT_MODELS=llama3.2
+#      - SEARXNG_QUERY_URL=http://host.docker.internal:11505
+      
+      - OLLAMA_BASE_URL=http://ollama-intel-gpu:11434
+
+      - ENABLE_WEB_SEARCH=True
+      - enable_search=True
+      - SEARCH_ENABLED=True
+      - WEB_SEARCH_ENGINE=searxng
+      - WEB_SEARCH_RESULT_COUNT=10
+      - WEB_SEARCH_CONCURRENT_REQUESTS=10
+      - SEARXNG_QUERY_URL=http://searxng:8080/search?q=<query>
+#      - SEARXNG_QUERY_URL=http://searxng:8080
+      - ENABLE_EVALUATION_ARENA_MODELS=False
     extra_hosts:
       - host.docker.internal:host-gateway
     restart: unless-stopped
@@ -44,14 +62,17 @@ services:
   searxng:
     container_name: searxng
     image: docker.io/searxng/searxng:latest
-    restart: unless-stopped
+#    restart: unless-stopped
+    restart: always
     ports:
       - "8080:8080"
+#      - "11505:8080"
     volumes:
       - ./searxng:/etc/searxng:rw
     environment:
-      - SEARXNG_BASE_URL=http://localhost:8080/
-      - SEARXNG_SECRET=1234567890
+      - SEARXNG_DEBUG=True
+ #     - SEARXNG_BASE_URL=http://localhost:8080/
+      - SEARXNG_SECRET=1234567890111
 
     cap_drop:
       - ALL
@@ -92,5 +113,6 @@ services:
 volumes:
   portainer_data: {}
   ollama-webui: {}
+  ollama-webui1: {}
   ollama-intel-gpu: {}
   valkey-data: {}
