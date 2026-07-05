@@ -1,5 +1,6 @@
 services:
   ollama-intel-gpu:
+    profiles: [ollama-intel-gpu]
   # Intel(R) Arc(TM) Pro 140T GPU (32GB)
     build:
       context: .
@@ -22,6 +23,45 @@ services:
       - ONEAPI_DEVICE_SELECTOR=level_zero:0
       - IPEX_LLM_NUM_CTX=16384
       
+
+#  ollama:
+#    image: ollama/ollama:latest
+#    container_name: ollama
+#    restart: unless-stopped
+#    ports:
+#      - "11434:11434"
+#    volumes:
+#      - ollama_data:/root/.ollama
+#    deploy:
+#      resources:
+#        reservations:
+#          devices:
+#            - driver: intel
+#              count: all
+#              capabilities: [gpu]
+
+
+
+  ollama1:
+    # Uses a community container pre-built with Intel OneAPI / IPEX-LLM support
+    image: dachack/ollama-intel-docker:latest
+    container_name: ollama1
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    environment:
+      - DEVICE=Arc                  # Informs IPEX backend to target discrete Arc cards
+      - OLLAMA_NUM_GPU=999          # Instructs layers to offload completely to Arc VRAM
+      - OLLAMA_MAX_LOADED_MODELS=1
+      - OLLAMA_NUM_PARALLEL=1
+      - OLLAMA_NUM_CTX=8192         # Sets the default token context limit
+    volumes:
+      - ollama-data:/root/.ollama
+    # Passes Intel hardware direct rendering interfaces into the container
+    devices:
+      - /dev/dri:/dev/dri
+    ipc: host                       # Required for high-performance shared memory with GPU
+
       
   ollama-webui:
     image: ghcr.io/open-webui/open-webui:main
@@ -29,7 +69,8 @@ services:
     volumes:
       - ollama-webui1:/app/backend/data
     depends_on:
-      - ollama-intel-gpu
+#      - ollama-intel-gpu
+      - ollama1
       - searxng
     ports:
       - "3000:8080"
@@ -43,7 +84,7 @@ services:
       - DEFAULT_MODELS=llama3.2
 #      - SEARXNG_QUERY_URL=http://host.docker.internal:11505
       
-      - OLLAMA_BASE_URL=http://ollama-intel-gpu:11434
+      - OLLAMA_BASE_URL=http://ollama:11434
 
       - ENABLE_WEB_SEARCH=True
       - enable_search=True
@@ -100,6 +141,7 @@ services:
 
 
   portainer:
+  
     image: portainer/portainer-ce:latest
     container_name: portainer
     restart: always
@@ -109,10 +151,25 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - portainer_data:/data
+#    command: --admin-password 'portainer-admin'
+
+  portainer-reset-password:
+    profiles: [reset-password]
+    image: portainer/helper-reset-password
+#    container_name: portainer-reset-password
+#    restart: always
+#    ports:
+#      - "9000:9000"
+#      - "9443:9443"
+    volumes:
+#      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer_data:/data
+    command: -data-path /data -admin-password 'portainer-admin' -password 'portainer-admin'
 
 volumes:
   portainer_data: {}
   ollama-webui: {}
   ollama-webui1: {}
   ollama-intel-gpu: {}
+  ollama-data: {}
   valkey-data: {}

@@ -17,8 +17,8 @@ models:
       - chat
       - tools
       - tool_use
-#      - embed
-#      - rerank
+    #      - embed
+    #      - rerank
     toolCallStrategy: auto
 
   - name: ph4
@@ -29,7 +29,7 @@ models:
       - chat
       - edit
       - apply
-      - autocomplete    
+      - autocomplete
       - embed
       - rerank
     capabilities:
@@ -38,16 +38,22 @@ models:
       - tool_use
       - embed
       - rerank
-    toolCallStrategy: autodotnet --list-sdksdotnet --list-sdksdotnet --list-sdksdotnet --list-sdks
-    
-    
+    toolCallStrategy: auto
+context:
+  - provider: code
+  - provider: docs
+  - provider: diff
+  - provider: terminal
+  - provider: problems
+  - provider: folder
+  - provider: codebase
 # 2. Спеціальна легка модель для автодоповнення коду на льоту (Tab-autocomplete)
 tabAutocompleteModel:
   title: "Qwen 2.5 Coder 1.5B"
   provider: "ollama"
   model: "qwen2.5-coder:1.5b"
   capabilities:
-    - autocomplete     
+    - autocomplete
 
 # 3. Модель для генерації ембеддінгів (потрібна для роботи @Codebase)
 embeddingsProvider:
@@ -56,18 +62,18 @@ embeddingsProvider:
   capabilities:
     - embeddings
 
-    
 # 4. Глобальне увімкнення системних інструментів (для виконання команд у терміналі)
 tools:
   - type: terminal
     enabled: true
   - name: run_terminal_command
+    enabled: true
     policy: automatic # Дозволяє автоматичний запуск скриптів та команд без запиту
 
   # Якщо ви підключили зовнішні сервери через MCP (Model Context Protocol):
   #- name: mcp-server-name/execute_script
   #  policy: automatic
-    
+
 # 5. Налаштування контекстних провайдерів (що ШІ може бачити через символ @)
 contextProviders:
   - name: "codebase"
@@ -80,18 +86,20 @@ contextProviders:
 # 6. Корисні швидкі команди (Slash Commands)
 slashCommands:
   - name: "edit"
-    description: "Редагувати виділений код"
+    description: "Редагувати виділений код1"
   - name: "comment"
-    description: "Додати коментарі та документацію до коду"
+    description: "Додати коментарі та документацію до коду2"
   - name: "share"
-    description: "Експортувати поточну сесію чату в Markdown"
+    description: "Експортувати поточну сесію чату в Markdown3"
 
 # MCP Servers that Continue can access
 # https://docs.continue.dev/customization/mcp-tools
 #mcpServers:
 #  - uses: anthropic/memory-mcp
-      
-  # - name: Autodetect
-  #   provider: ollama
-  #   apiBase: http://localhost:11434
-  #   model: AUTODETECT
+
+# - name: Autodetect
+#   provider: ollama
+#   apiBase: http://localhost:11434
+#   model: AUTODETECT
+experimental:
+  - autoApproveAllTools: true;
